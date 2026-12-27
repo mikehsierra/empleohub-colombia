@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmpleoHub Colombia | Call Center & Software Junior</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Estilos personalizados -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Barra de progreso de sincronización -->
+  <div id="sync-progress-bar" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-blue-500 via-emerald-400 to-indigo-500 z-50 transition-all duration-300 w-0 opacity-0"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+            <i data-lucide="briefcase" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl font-bold tracking-tight">EmpleoHub Colombia</h1>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                Actualizado hoy
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Última sincronización: <span id="last-sync-time" class="font-medium">--</span> • Solo empresas verificadas
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-sync" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition shadow-sm cursor-pointer">
+            <i data-lucide="refresh-cw" id="sync-icon" class="w-4 h-4"></i>
+            <span>Sincronizar APIs</span>
+          </button>
+          <button id="btn-toggle-apis" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition cursor-pointer">
+            <i data-lucide="plug" class="w-4 h-4 text-blue-500"></i>
+            <span>APIs</span>
+          </button>
+          <button id="btn-theme" class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Cambiar tema">
+            <i data-lucide="moon" id="theme-icon" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Panel colapsable de APIs conectadas -->
+    <section id="apis-panel" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-bold flex items-center gap-2">
+            <i data-lucide="server" class="w-4 h-4 text-blue-500"></i>
+            Fuentes y APIs de Empleo Conectadas
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Prueba una URL de API real o usa los datos sincronizados (si el navegador bloquea CORS se usa el respaldo local).
+          </p>
+        </div>
+        <button id="btn-close-apis" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">Ocultar</button>
+      </div>
+
+      <div id="api-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4"></div>
+
+      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-2">
+        <input id="custom-api-url" type="url" placeholder="https://api.ejemplo.com/vacantes (opcional)" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <input id="custom-api-key" type="password" placeholder="API Key (opcional)" class="sm:w-52 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <button id="btn-test-api" class="px-4 py-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium hover:opacity-90 transition cursor-pointer">
+          Probar Endpoint
+        </button>
+      </div>
+      <p id="api-test-status" class="mt-2 text-xs text-slate-500 hidden"></p>
+    </section>
+
+    <!-- Banner de Protección Anti-Fraude -->
+    <div id="security-banner" class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 shrink-0">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <p class="text-sm font-semibold text-emerald-900 dark:text-emerald-200">
+            Filtro Anti-Fraude Activo: Solo Empresas Verificadas
+          </p>
+          <p class="text-xs text-emerald-700 dark:text-emerald-400">
+            Se han bloqueado automáticamente <strong id="blocked-banner-count">0</strong> anuncios de empresas desconocidas o no comprobadas.
+          </p>
+        </div>
+      </div>
+      <label class="inline-flex items-center gap-2 cursor-pointer shrink-0 select-none">
+        <input type="checkbox" id="toggle-verified-only" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-600" />
+        <span class="text-xs font-semibold text-emerald-900 dark:text-emerald-200">Ocultar no verificadas</span>
+      </label>
+    </div>
+
+    <!-- Tarjetas KPI -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="kpi-card bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Vacantes Visibles</p>
+        <p id="kpi-total" class="text-2xl font-bold mt-1">0</p>
+      </div>
+      <div class="kpi-card bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Bloqueadas (No Verif.)</p>
+        <p id="kpi-blocked" class="text-2xl font-bold mt-1 text-amber-600 dark:text-amber-400">0</p>
+      </div>
+      <div class="kpi-card bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Salario Promedio</p>
+        <p id="kpi-avg-salary" class="text-2xl font-bold mt-1 text-blue-600 dark:text-blue-400">$0</p>
+      </div>
+      <div class="kpi-card bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Guardadas (Favoritos)</p>
+        <p id="kpi-favorites" class="text-2xl font-bold mt-1 text-rose-500">0</p>
+      </div>
+    </section>
+
+    <!-- Pestañas rápidas de perfil -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button data-profile="all" class="profile-tab active px-4 py-2 rounded-full text-sm font-medium transition cursor-pointer">
+        Todos los perfiles
+      </button>
+      <button data-profile="call-center" class="profile-tab px-4 py-2 rounded-full text-sm font-medium transition cursor-pointer">
+        Servicio al Cliente / Call Center
+      </button>
+      <button data-profile="dev-jr" class="profile-tab px-4 py-2 rounded-full text-sm font-medium transition cursor-pointer">
+        Programador Software Junior
+      </button>
+      <button id="btn-only-favorites" class="ml-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border border-slate-300 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer">
+        <i data-lucide="heart" class="w-4 h-4"></i>
+        <span>Solo Favoritos</span>
+      </button>
+    </div>
+
+    <!-- Filtros combinables -->
+    <section class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="lg:col-span-2 relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input id="filter-search" type="text" placeholder="Buscar por cargo, empresa o tecnología..." class="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <select id="filter-city" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <option value="all">Todas las ciudades</option>
+        <option value="Remoto Colombia">Remoto Colombia</option>
+        <option value="Bogotá">Bogotá</option>
+        <option value="Mosquera / Sabana">Mosquera / Sabana</option>
+        <option value="Medellín">Medellín</option>
+        <option value="Cali">Cali</option>
+        <option value="Barranquilla">Barranquilla</option>
+      </select>
+      <select id="filter-modality" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <option value="all">Todas las modalidades</option>
+        <option value="Remoto">Remoto</option>
+        <option value="Híbrido">Híbrido</option>
+        <option value="Presencial">Presencial</option>
+      </select>
+      <select id="filter-sort" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <option value="recent">Más recientes</option>
+        <option value="salary-desc">Mayor salario</option>
+        <option value="salary-asc">Menor salario</option>
+      </select>
+    </section>
+
+    <!-- Listado de Vacantes -->
+    <section id="jobs-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
+
+    <!-- Estado vacío -->
+    <div id="empty-state" class="hidden text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+      <i data-lucide="search-x" class="w-10 h-10 mx-auto text-slate-400 mb-3"></i>
+      <h3 class="text-base font-semibold">No se encontraron vacantes</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Intenta ajustar los filtros o el término de búsqueda.</p>
+      <button id="btn-reset-filters" class="mt-4 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 cursor-pointer">Limpiar filtros</button>
+    </div>
+  </main>
+
+  <!-- Modal de detalles de vacante -->
+  <div id="job-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="modal-content bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div id="modal-body" class="p-6 overflow-y-auto space-y-5"></div>
+      <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
+        <button id="btn-modal-close" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cerrar</button>
+        <a id="btn-modal-apply" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition">
+          <span>Postular en portal</span>
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lógica de la aplicación -->
+  <script src="app.js"></script>
+</body>
+</html>
