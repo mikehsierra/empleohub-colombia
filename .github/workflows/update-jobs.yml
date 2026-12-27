@@ -1,0 +1,41 @@
+name: Update daily jobs
+
+on:
+  schedule:
+    - cron: '0 12 * * *' # 7:00 AM COT (UTC-5)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-jobs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate jobs.json
+        run: |
+          cat << 'EOF' > jobs.json
+          {
+            "updatedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "filter": "verified-only",
+            "profiles": ["call-center", "dev-jr"],
+            "jobs": []
+          }
+          EOF
+          UPDATED=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          sed -i "s/\$(date -u +%Y-%m-%dT%H:%M:%SZ)/$UPDATED/g" jobs.json
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add jobs.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: daily jobs.json sync"
+            git push
+          fi
